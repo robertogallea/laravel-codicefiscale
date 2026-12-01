@@ -293,7 +293,7 @@ test('CodiceFiscaleRule::make() reports the unknown_birth_place message, transla
  * #117 / #119 - a birthplace code is judged by attributability, not
  * by validity on the birth date (ADR-0011).
  */
-test('CodiceFiscaleRule::make() reports the birth_place_not_valid_on_date message, translated per locale, for a birthplace that had ceased before the birth date', function () {
+test('CodiceFiscaleRule::make() reports the birth_place_not_attributable message, translated per locale, for a birthplace that had ceased before the birth date', function () {
     // H837 (San Felice) ceased on 1974-09-18; a code encoding a 1990
     // birth there names a recognized birthplace that no longer existed
     // - the one case the message still covers since ADR-0011.
@@ -319,6 +319,95 @@ test('CodiceFiscaleRule::make() reports the birth_place_not_valid_on_date messag
 
     expect($validate()->errors()->first('fiscal_code'))
         ->toBe('Il campo fiscal_code fa riferimento a un luogo di nascita già cessato alla data codificata.');
+});
+
+/**
+ * #127 - apps that published lang/vendor/codicefiscale/*\/validation.php
+ * under 3.0-3.1 overrode the old `birth_place_not_valid_on_date` key.
+ * Laravel merges that file over the package's own, so an override of
+ * the old key exists in the codicefiscale:: namespace; it must keep
+ * winning until 4.0 (ADR-0016).
+ */
+function withAppTranslationOverride(string $locale, array $lines, Closure $test): void
+{
+    $dir = app()->langPath("vendor/codicefiscale/{$locale}");
+    $file = "{$dir}/validation.php";
+    $existed = is_dir($dir);
+
+    if (! $existed) {
+        mkdir($dir, 0777, true);
+    }
+
+    file_put_contents($file, '<?php return '.var_export($lines, true).';');
+
+    try {
+        $test();
+    } finally {
+        unlink($file);
+        if (! $existed) {
+            rmdir($dir);
+            @rmdir(dirname($dir));
+        }
+    }
+}
+
+function ceasedBirthPlaceCode(): string
+{
+    seedSanFelice();
+
+    return (new Generator())->generate(new Person(
+        firstName: 'Mario',
+        lastName: 'Rossi',
+        birthDate: new DateTimeImmutable('1990-01-01'),
+        birthPlace: BirthPlaceCode::from('H837'),
+        gender: Gender::Male,
+    ))->value();
+}
+
+test('an app override of the deprecated birth_place_not_valid_on_date key still wins in CodiceFiscaleRule::make()', function () {
+    $value = ceasedBirthPlaceCode();
+
+    withAppTranslationOverride('en', ['birth_place_not_valid_on_date' => 'App says: :attribute is too old.'], function () use ($value) {
+        $result = LaravelValidator::make(['fiscal_code' => $value], ['fiscal_code' => [CodiceFiscaleRule::make()]]);
+
+        expect($result->errors()->first('fiscal_code'))->toBe('App says: fiscal_code is too old.');
+    });
+});
+
+test('an app override of the deprecated key still wins for the codice_fiscale string rule', function () {
+    $value = ceasedBirthPlaceCode();
+
+    withAppTranslationOverride('en', ['birth_place_not_valid_on_date' => 'App says: :attribute is too old.'], function () use ($value) {
+        $result = LaravelValidator::make(['fiscal_code' => $value], ['fiscal_code' => 'codice_fiscale']);
+
+        expect($result->errors()->first('fiscal_code'))->toBe('App says: fiscal_code is too old.');
+    });
+});
+
+test('an override of the deprecated key in another locale does not leak into the current one', function () {
+    $value = ceasedBirthPlaceCode();
+
+    withAppTranslationOverride('it', ['birth_place_not_valid_on_date' => 'Messaggio app.'], function () use ($value) {
+        $result = LaravelValidator::make(['fiscal_code' => $value], ['fiscal_code' => [CodiceFiscaleRule::make()]]);
+
+        expect($result->errors()->first('fiscal_code'))
+            ->toBe('The fiscal_code references a birthplace that had already ceased to exist on the encoded date.');
+
+        app()->setLocale('it');
+
+        expect(LaravelValidator::make(['fiscal_code' => $value], ['fiscal_code' => [CodiceFiscaleRule::make()]])->errors()->first('fiscal_code'))
+            ->toBe('Messaggio app.');
+    });
+});
+
+test('an app override of the new birth_place_not_attributable key is used', function () {
+    $value = ceasedBirthPlaceCode();
+
+    withAppTranslationOverride('en', ['birth_place_not_attributable' => 'New key: :attribute.'], function () use ($value) {
+        $result = LaravelValidator::make(['fiscal_code' => $value], ['fiscal_code' => [CodiceFiscaleRule::make()]]);
+
+        expect($result->errors()->first('fiscal_code'))->toBe('New key: fiscal_code.');
+    });
 });
 
 test('CodiceFiscaleRule::make() reports every distinct error when checksum and semantics both fail', function () {

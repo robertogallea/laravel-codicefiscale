@@ -16,3 +16,4 @@ From 3.1 the rule is **attributability**: a code is accepted when at least one o
 - Adding a method to the public repository contract is a break for custom implementations, accepted as a 3.1.0 minor with an explicit CHANGELOG note rather than a 4.0.
 - `ValidationError::BirthPlaceNotValidOnDate` keeps its name and `birth_place_not_valid_on_date` value (the code genuinely was not valid on that date); only its meaning narrows and the bundled `en`/`it` messages are reworded.
 - ADR-0006's tie-breaker is amended to use attributability; this is a strict improvement (e.g. `H837` with year `26` now resolves to 1926 rather than the impossible 2026).
+- *Superseded in part by ADR-0016 (3.3):* the case is now `BirthPlaceNotAttributable` / `birth_place_not_attributable`; the old name remains a deprecated alias until 4.0.

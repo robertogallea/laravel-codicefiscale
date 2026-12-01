@@ -12,6 +12,7 @@ use Robertogallea\CodiceFiscale\Data\PartialPerson;
 use Robertogallea\CodiceFiscale\Enums\Gender;
 use Robertogallea\CodiceFiscale\Enums\PersonField;
 use Robertogallea\CodiceFiscale\Enums\ValidationError;
+use Robertogallea\CodiceFiscale\Laravel\Translation\ValidationMessages;
 use Robertogallea\CodiceFiscale\Matching\Matcher;
 use Robertogallea\CodiceFiscale\Validation\Validator;
 
@@ -110,9 +111,7 @@ final class CodiceFiscaleRule implements DataAwareRule, ValidationRule
     /** @param array<string, string> $replace */
     private function translate(string $key, array $replace): string
     {
-        $message = trans("codicefiscale::validation.$key", $replace);
-
-        return is_string($message) ? $message : $key;
+        return ValidationMessages::get($key, $replace);
     }
 
     private function partialPersonFromData(): PartialPerson

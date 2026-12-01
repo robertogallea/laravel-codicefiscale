@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-codicefiscale` are documented here. This file starts at 3.0.0 - see the [GitHub releases](https://github.com/robertogallea/laravel-codicefiscale/releases) for the 1.x/2.x history.
 
+## 3.3.0
+
+### Changed
+
+- The attributability failure is now named `birth_place_not_attributable`: `ValidationError::BirthPlaceNotAttributable`, with that value and translation key in the bundled `en` and `it` files. The name `birth_place_not_valid_on_date` described the on-date rule ADR-0011 replaced. See `docs/adr/0016-rename-birth-place-not-valid-on-date-to-not-attributable.md`. ([#127](https://github.com/robertogallea/laravel-codicefiscale/issues/127))
+- **Apps that published or overrode `lang/vendor/codicefiscale/*/validation.php` keep working**: an override of the old `birth_place_not_valid_on_date` key still supplies the message, until 4.0. Rename the key to `birth_place_not_attributable` when convenient (the old key wins if you define both).
+
+### Deprecated
+
+- `ValidationError::BirthPlaceNotValidOnDate` - use `ValidationError::BirthPlaceNotAttributable`. It remains as a constant that is the very same instance, so comparisons and `match` keep working; removed in 4.0. `ValidationError::tryFrom('birth_place_not_valid_on_date')` no longer resolves, as the backing value changed. The old translation key's fallback is removed in 4.0 too.
+
 ## 3.2.0
 
 v2 parity: every birthplace code 2.3.1's default decoder resolved (10,670 codes, 283 of them foreign) is known to 3.x again. **Run `php artisan codice-fiscale:update-places` after upgrading.** The new codes are written to your database only by the import. A published `config/codicefiscale.php` keeps working, because the new source URLs fall back to the package defaults.

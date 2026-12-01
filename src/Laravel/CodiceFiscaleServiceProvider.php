@@ -19,6 +19,7 @@ use Robertogallea\CodiceFiscale\Laravel\BirthPlaces\Models\ForeignCountry;
 use Robertogallea\CodiceFiscale\Laravel\BirthPlaces\Models\Municipality;
 use Robertogallea\CodiceFiscale\Laravel\Commands\UpdatePlacesCommand;
 use Robertogallea\CodiceFiscale\Laravel\Faker\CodiceFiscaleProvider;
+use Robertogallea\CodiceFiscale\Laravel\Translation\ValidationMessages;
 use Robertogallea\CodiceFiscale\Validation\Validator as CodiceFiscaleValidator;
 
 class CodiceFiscaleServiceProvider extends ServiceProvider
@@ -191,9 +192,7 @@ class CodiceFiscaleServiceProvider extends ServiceProvider
 
     private static function translate(string $key, string $attribute): string
     {
-        $message = trans("codicefiscale::validation.$key", ['attribute' => $attribute]);
-
-        return is_string($message) ? $message : $key;
+        return ValidationMessages::get($key, ['attribute' => $attribute]);
     }
 
     /**

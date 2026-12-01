@@ -33,7 +33,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "GoldenCorpus\\": "tools/golden-corpus/src/"
         }
     },
     "scripts": {

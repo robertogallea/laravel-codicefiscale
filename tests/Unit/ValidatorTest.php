@@ -87,7 +87,7 @@ test('validateSemantics() reports UnknownBirthPlace for a code that never existe
  * #117 / #119 - a birthplace code is judged by attributability, not
  * by validity on the birth date (ADR-0011).
  */
-test('validateSemantics() reports BirthPlaceNotValidOnDate - distinct from UnknownBirthPlace - only for a code whose every era ended before the birth date', function () {
+test('validateSemantics() reports BirthPlaceNotAttributable - distinct from UnknownBirthPlace - only for a code whose every era ended before the birth date', function () {
     $repository = new InMemoryBirthPlaceRepository(sanFeliceBeforeMerger());
     $validator = new Validator($repository);
 
@@ -105,7 +105,8 @@ test('validateSemantics() reports BirthPlaceNotValidOnDate - distinct from Unkno
     $result = $validator->validateSemantics($bornAfterCodeCeased);
 
     expect($result->valid())->toBeFalse()
-        ->and($result->errors())->toBe([ValidationError::BirthPlaceNotValidOnDate]);
+        ->and($result->errors())->toBe([ValidationError::BirthPlaceNotAttributable])
+        ->and($result->errors()[0]->value)->toBe('birth_place_not_attributable');
 });
 
 /**
@@ -170,4 +171,23 @@ test("validator's public API has no method accepting a Person", function () {
             expect($typeName)->not->toBe(Person::class);
         }
     }
+});
+
+/**
+ * #127 - the pre-3.3 name survives as a deprecated constant alias.
+ */
+test('the deprecated ValidationError::BirthPlaceNotValidOnDate is the very same instance as BirthPlaceNotAttributable', function () {
+    $result = (new Validator(new InMemoryBirthPlaceRepository(sanFeliceBeforeMerger())))->validateSemantics(
+        (new Generator())->generate(new Person(
+            firstName: 'Mario',
+            lastName: 'Rossi',
+            birthDate: new DateTimeImmutable('1990-01-01'),
+            birthPlace: BirthPlaceCode::from('H837'),
+            gender: Gender::Male,
+        )),
+    );
+
+    expect(ValidationError::BirthPlaceNotValidOnDate)->toBe(ValidationError::BirthPlaceNotAttributable)
+        ->and(in_array(ValidationError::BirthPlaceNotValidOnDate, $result->errors(), true))->toBeTrue()
+        ->and(ValidationError::cases())->toHaveCount(5);
 });
