@@ -84,12 +84,35 @@ final class FixtureDataset
         return $records;
     }
 
-    /** @return list<array{role: string, path: string, sha256: string}> */
+    /**
+     * The fixture files the Rust side copies and rebuilds the dataset from.
+     *
+     * @return list<array{role: string, path: string, sha256: string}>
+     */
     public function fixtures(): array
     {
+        return $this->describe(self::FIXTURES);
+    }
+
+    /**
+     * Fixed lists that live in the package's source, not in a fixture file.
+     *
+     * @return list<array{role: string, path: string, sha256: string}>
+     */
+    public function fixedLists(): array
+    {
+        return $this->describe(self::FIXED_LISTS);
+    }
+
+    /**
+     * @param  array<string, string>  $paths  role => repository-relative path
+     * @return list<array{role: string, path: string, sha256: string}>
+     */
+    private function describe(array $paths): array
+    {
         $files = [];
-        foreach ([...self::FIXTURES, ...self::FIXED_LISTS] as $role => $path) {
-            $files[] = ['role' => $role, 'path' => $path, 'sha256' => hash_file('sha256', $this->root.'/'.$path)];
+        foreach ($paths as $role => $path) {
+            $files[] = ['role' => $role, 'path' => $path, 'sha256' => (string) hash_file('sha256', $this->root.'/'.$path)];
         }
 
         return $files;

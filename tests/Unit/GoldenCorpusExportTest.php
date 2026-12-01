@@ -213,10 +213,10 @@ test('the domain header records provenance, the fixtures with their hashes, and 
         'tests/Fixtures/istat_comuni_soppressi_sample.json',
         'tests/Fixtures/tabella_2_statiesteri_sample.xlsx',
         'tests/Fixtures/istat_storico_paesi_esteri_sample.json',
-        'src/Data/RetiredBirthPlaces.php',
-    );
+    )->and($paths)->toHaveCount(4)
+        ->and(array_column($header['fixed_lists'], 'path'))->toBe(['src/Data/RetiredBirthPlaces.php']);
 
-    foreach ($header['fixtures'] as $fixture) {
+    foreach ([...$header['fixtures'], ...$header['fixed_lists']] as $fixture) {
         expect($fixture['path'])->not->toStartWith('/')
             ->and($fixture['sha256'])->toBe(hash_file('sha256', $root.'/'.$fixture['path']));
     }

@@ -75,13 +75,16 @@ Every case runs against one repository: the package's own
 recorded fixture files (HTTP faked, so no network), through the container's
 `BirthPlaceRepository`. The header lists the inputs under `fixtures`
 (`role`, repository-relative `path`, `sha256`) and the order the sources are
-merged under `import`. Four are fixture files, in `tests/Fixtures/`: ANPR
-comuni, ISTAT suppressed comuni, MAECI stati esteri, ISTAT historical countries.
-The fifth, `src/Data/RetiredBirthPlaces.php`, is the retired-code fixed list;
-it is source code, not copied, and the Rust side holds its own copy, which the
-`dataset` section checks record by record.
+merged under `import`. `fixtures` is the four fixture files, in `tests/Fixtures/`: ANPR
+comuni, ISTAT suppressed comuni, MAECI stati esteri, ISTAT historical countries
+(the ones copied to the Rust repo). The retired-code fixed list,
+`src/Data/RetiredBirthPlaces.php`, is source code, not a fixture: it is listed
+apart under `fixed_lists`, is not copied, and the Rust side holds its own copy,
+which the `dataset` section checks record by record. The suppressed-comuni
+fixture is a `{"resultset": [...]}` file; the exporter serves it to the
+importer page by page, but the Rust parser reads the file as it is.
 
-Header extras: `fixtures`, `import`, `conventions`, `validation_error_mapping`
+Header extras: `fixtures`, `fixed_lists`, `import`, `conventions`, `validation_error_mapping`
 and `validation_error_order`. Conventions: dates are `YYYY-MM-DD` strings; an
 open-ended era has `valid_to: null` (no sentinel); `valid_to` is exclusive.
 

@@ -68,6 +68,7 @@ $domain = new Corpus($provenance, 'domain', [
     'InvalidBirthPlaceCodeException' => 'Building a Person for generation with a birthplace code that is not a letter and three digits.',
 ], [
     'fixtures' => $dataset->fixtures(),
+    'fixed_lists' => $dataset->fixedLists(),
     'import' => [
         'command' => 'codice-fiscale:update-places, run on the fixtures above served in place of the upstream sources (in-memory SQLite, no network)',
         'order' => [

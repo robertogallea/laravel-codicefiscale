@@ -72,6 +72,17 @@ final class ParsingSection implements Section
         ['RSSMRA05T01H837', self::REFERENCE, 120],
         ['RSSMRA05T01H837', '2026-11-30', 120],
         ['RSSMRA05T01H837', '2026-11-30', 121],
+        // Leap-day birth (1904-02-29, the only candidate attributable for H837): whole years
+        // elapsed on and around the anniversary in a non-leap year.
+        ['RSSMRA04B29H837', '2024-02-28', 119],
+        ['RSSMRA04B29H837', '2024-02-28', 120],
+        ['RSSMRA04B29H837', '2024-02-29', 119],
+        ['RSSMRA04B29H837', '2024-02-29', 120],
+        ['RSSMRA04B29H837', '2025-02-28', 119],
+        ['RSSMRA04B29H837', '2025-02-28', 120],
+        ['RSSMRA04B29H837', '2025-03-01', 119],
+        ['RSSMRA04B29H837', '2025-03-01', 120],
+        ['RSSMRA04B29H837', '2025-03-01', 121],
         // The same code resolves differently as of different reference dates.
         ['RSSMRA40E05H501', '2030-01-01', 120],
         ['RSSMRA40E05H501', '2039-12-31', 120],
