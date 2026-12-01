@@ -84,12 +84,7 @@ $domain = new Corpus($provenance, 'domain', [
         'max_age' => 'the maximum age, in whole years elapsed, as of the reference date, for a birth date to be plausible',
         'name_search_order' => 'as the package returns it: open-ended eras first, then later valid_to, then later valid_from; cases whose order that key does not determine are not exported',
     ],
-    'validation_error_mapping' => [
-        ...array_combine(
-            array_map(static fn (ValidationError $e): string => $e->value, ValidationError::cases()),
-            array_map(ValidationSection::errorName(...), ValidationError::cases()),
-        ),
-    ],
+    'validation_error_names' => array_map(static fn (ValidationError $e): string => $e->value, ValidationError::cases()),
     'validation_error_order' => 'invalid_format alone for a malformed string; otherwise invalid_checksum, invalid_date, then unknown_birth_place or birth_place_not_attributable',
 ]);
 

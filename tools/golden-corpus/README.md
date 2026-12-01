@@ -84,16 +84,16 @@ which the `dataset` section checks record by record. The suppressed-comuni
 fixture is a `{"resultset": [...]}` file; the exporter serves it to the
 importer page by page, but the Rust parser reads the file as it is.
 
-Header extras: `fixtures`, `fixed_lists`, `import`, `conventions`, `validation_error_mapping`
+Header extras: `fixtures`, `fixed_lists`, `import`, `conventions`, `validation_error_names`
 and `validation_error_order`. Conventions: dates are `YYYY-MM-DD` strings; an
 open-ended era has `valid_to: null` (no sentinel); `valid_to` is exclusive.
 
-### Error-name mapping
+### Error names
 
-Validation errors are emitted as the package's `ValidationError` value, except
-that `birth_place_not_valid_on_date` (what the package calls the failure today,
-kept until #127) is emitted as `birth_place_not_attributable`.
-`header.validation_error_mapping` lists the whole map. Generation errors are
+Validation errors are emitted as the package's `ValidationError` value, with no
+renaming (the pre-3.3 `birth_place_not_valid_on_date` became
+`birth_place_not_attributable` in the package, #127).
+`header.validation_error_names` lists the names. Generation errors are
 exception short names, as in the structural corpus.
 
 ### Sections

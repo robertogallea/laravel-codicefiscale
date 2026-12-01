@@ -196,7 +196,7 @@ function domainCase(string $section, array $where): array
     throw new RuntimeException("No {$section} case matching ".json_encode($where));
 }
 
-test('the domain header records provenance, the fixtures with their hashes, and the error-name mapping', function () {
+test('the domain header records provenance, the fixtures with their hashes, and the validation error names', function () {
     $header = runGoldenCorpusExport()['domain']['header'];
     $root = dirname(__DIR__, 2);
 
@@ -204,8 +204,8 @@ test('the domain header records provenance, the fixtures with their hashes, and 
         ->and($header['corpus_format_version'])->toBe(1)
         ->and($header['package_version'])->toMatch('/^\d+\.\d+\.\d+/')
         ->and($header['git_commit'])->toMatch('/^[0-9a-f]{40}$/')
-        ->and($header['validation_error_mapping']['birth_place_not_valid_on_date'])->toBe('birth_place_not_attributable')
-        ->and($header['validation_error_mapping']['invalid_checksum'])->toBe('invalid_checksum');
+        ->and($header)->not->toHaveKey('validation_error_mapping')
+        ->and($header['validation_error_names'])->toBe(['invalid_format', 'invalid_checksum', 'invalid_date', 'unknown_birth_place', 'birth_place_not_attributable']);
 
     $paths = array_column($header['fixtures'], 'path');
     expect($paths)->toContain(
@@ -376,7 +376,7 @@ test('validation reports every failure kind, with the attributability failure un
     'no date to attribute' => ['RSSMRA95D31H837K', '2026-12-01', ['invalid_date']],
 ]);
 
-test('no validation case emits the package name of the attributability failure', function () {
+test('no validation case emits the pre-3.3 name of the attributability failure', function () {
     $emitted = array_merge(...array_column(domainSection('validation'), 'errors'));
 
     expect($emitted)->not->toContain('birth_place_not_valid_on_date')

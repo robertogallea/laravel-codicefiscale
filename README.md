@@ -303,11 +303,11 @@ $validator->validateChecksum($cf);                // needs a real CodiceFiscale,
 $validator->validateSemantics($cf);                // valid calendar date + recognized birthplace + attributable on that date
 ```
 
-`ValidationError` is a backed enum: `InvalidFormat`, `InvalidChecksum`, `InvalidDate`, `UnknownBirthPlace`, `BirthPlaceNotValidOnDate` - not exceptions. Exceptions are reserved for genuine API misuse (e.g. `CodiceFiscale::from()` on malformed input), not expected validation failures.
+`ValidationError` is a backed enum: `InvalidFormat`, `InvalidChecksum`, `InvalidDate`, `UnknownBirthPlace`, `BirthPlaceNotAttributable` - not exceptions. Exceptions are reserved for genuine API misuse (e.g. `CodiceFiscale::from()` on malformed input), not expected validation failures.
 
 #### Birthplace attributability
 
-The tax authority assigns a birthplace code as of *issue* time, not birth time: someone born in 1951 in San Felice (BZ, `H837`, merged into Senale-San Felice `I603` on 1974-09-18) whose code was issued afterwards legitimately carries `I603`. So the semantic check is **attributability**, not validity on the birth date - a `BirthPlaceCode` passes when at least one of its eras was valid on the birth date *or on any later date*, and `BirthPlaceNotValidOnDate` is reported only when every era of the code ended before the birth date (a 1990 birth encoded with `H837`). `birthPlace()` follows the same rule, returning the era valid on the birth date or, failing that, the earliest one instituted after it. See `docs/adr/0011-birthplace-attributability-not-on-date-validity.md`.
+The tax authority assigns a birthplace code as of *issue* time, not birth time: someone born in 1951 in San Felice (BZ, `H837`, merged into Senale-San Felice `I603` on 1974-09-18) whose code was issued afterwards legitimately carries `I603`. So the semantic check is **attributability**, not validity on the birth date - a `BirthPlaceCode` passes when at least one of its eras was valid on the birth date *or on any later date*, and `BirthPlaceNotAttributable` (`birth_place_not_attributable`; the 3.0-3.2 name `BirthPlaceNotValidOnDate` is a deprecated alias until 4.0) is reported only when every era of the code ended before the birth date (a 1990 birth encoded with `H837`). `birthPlace()` follows the same rule, returning the era valid on the birth date or, failing that, the earliest one instituted after it. See `docs/adr/0011-birthplace-attributability-not-on-date-validity.md`.
 
 ### Matching against a person
 
@@ -412,7 +412,7 @@ public function rules(): array
 
 Any argument can be omitted - an omitted field, or one absent from the request data, is skipped rather than forced into a mismatch. Validation fails with one message per mismatched field, not just the first.
 
-Both the `codice_fiscale` string rule and `CodiceFiscaleRule` report translated, failure-specific messages - a distinct message per failure reason (bad format, bad checksum, a nonexistent date, an unrecognized birthplace, a birthplace that had already ceased to exist on the encoded date) rather than one generic "invalid" message, plus one `:field`-naming message per mismatched field for `->matching()`. `en` and `it` are bundled under the `codicefiscale` translation namespace; publish and customize them with:
+Both the `codice_fiscale` string rule and `CodiceFiscaleRule` report translated, failure-specific messages - a distinct message per failure reason (bad format, bad checksum, a nonexistent date, an unrecognized birthplace, a birthplace that had already ceased to exist on the encoded date) rather than one generic "invalid" message, plus one `:field`-naming message per mismatched field for `->matching()`. `en` and `it` are bundled under the `codicefiscale` translation namespace; publish and customize them with (an override of the pre-3.3 `birth_place_not_valid_on_date` key keeps working until 4.0, see UPGRADE.md):
 
 ```bash
 php artisan vendor:publish --provider="Robertogallea\CodiceFiscale\Laravel\CodiceFiscaleServiceProvider" --tag="lang"

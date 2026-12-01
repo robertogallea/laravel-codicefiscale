@@ -68,7 +68,7 @@ final class Validator
         if ($eras === []) {
             $errors[] = ValidationError::UnknownBirthPlace;
         } elseif ($birthDate !== null && BirthPlaceAttributability::era($eras, $birthDate) === null) {
-            $errors[] = ValidationError::BirthPlaceNotValidOnDate;
+            $errors[] = ValidationError::BirthPlaceNotAttributable;
         }
 
         return new ValidationResult($errors);

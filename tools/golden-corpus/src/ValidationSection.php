@@ -11,16 +11,11 @@ use Robertogallea\CodiceFiscale\Validation\Validator;
  * (input, reference_date, max_age) -> Validator::validate(): the
  * failures in the order the package reports them (checksum, then
  * date, then birthplace; a malformed string reports format alone),
- * with the attributability failure renamed (see errorName()).
+ * each named by its ValidationError value.
  */
 final class ValidationSection implements Section
 {
     private const REFERENCE = '2026-12-01';
-
-    /** The package's name for the attributability failure, and the one the corpus uses. */
-    public const PACKAGE_NAME_NOT_ATTRIBUTABLE = 'birth_place_not_valid_on_date';
-
-    public const CORPUS_NAME_NOT_ATTRIBUTABLE = 'birth_place_not_attributable';
 
     /**
      * [input, reference date, max age]. An input of 15 characters is a
@@ -92,12 +87,6 @@ final class ValidationSection implements Section
         return 'validation';
     }
 
-    /** The corpus name of a package validation error. */
-    public static function errorName(ValidationError $error): string
-    {
-        return $error->value === self::PACKAGE_NAME_NOT_ATTRIBUTABLE ? self::CORPUS_NAME_NOT_ATTRIBUTABLE : $error->value;
-    }
-
     public function cases(): array
     {
         $cases = [];
@@ -118,7 +107,7 @@ final class ValidationSection implements Section
                 'reference_date' => $referenceDate,
                 'max_age' => $maxAge,
                 'valid' => $result->valid(),
-                'errors' => array_map(self::errorName(...), $result->errors()),
+                'errors' => array_map(static fn (ValidationError $error): string => $error->value, $result->errors()),
             ];
         }
 

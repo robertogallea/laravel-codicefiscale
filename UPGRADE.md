@@ -51,7 +51,7 @@ This downloads both datasets into your own application's dedicated SQLite databa
 |---|---|---|
 | `WRONG_SIZE`, `BAD_CHARACTERS`, `BAD_OMOCODIA_CHAR` | `ValidationError::InvalidFormat` | From `Validator::validateFormat()`. |
 | `WRONG_CODE` | `ValidationError::InvalidChecksum` | From `Validator::validateChecksum()`. |
-| `MISSING_CITY_CODE` | `ValidationError::UnknownBirthPlace` or `ValidationError::BirthPlaceNotValidOnDate` | From `Validator::validateSemantics()` - 3.x distinguishes "never a valid code" from "valid code, wrong date". |
+| `MISSING_CITY_CODE` | `ValidationError::UnknownBirthPlace` or `ValidationError::BirthPlaceNotAttributable` | From `Validator::validateSemantics()` - 3.x distinguishes "never a valid code" from "valid code, wrong date". |
 | *(no equivalent)* | `ValidationError::InvalidDate` | A structurally/checksum-valid code whose month/day don't form a real calendar date. |
 | `NO_MATCH`, `WRONG_FIRST_NAME`, `WRONG_LAST_NAME`, `WRONG_BIRTH_DAY`, `WRONG_BIRTH_MONTH`, `WRONG_BIRTH_YEAR`, `WRONG_BIRTH_PLACE`, `WRONG_GENDER` | `Matcher::match()->mismatched(): list<PersonField>` | Person-match failures are no longer folded into validation at all - `Validator` never accepts a `Person`, and `Matcher` never reports validation errors. See README's [Matching](README.md#matching-against-a-person) section. |
 | `NO_CODE`, `NO_ERROR`, `EMPTY_BIRTHDATE` | *(genuine API misuse, not a validation outcome)* | e.g. passing an empty string to `CodiceFiscale::from()` throws `InvalidCodiceFiscaleException` directly, the same way any other malformed input does. |
@@ -87,6 +87,10 @@ Removed entirely (`getDateFormat()`, `getMaleLabel()`, `getFemaleLabel()`). Date
 | `date-format` | *(removed)* | |
 | `labels.male` / `labels.female` | *(removed)* | |
 | *(no equivalent)* | `database.path` | Path to the dedicated SQLite database backing the birthplace repository - never your application's own database. |
+
+## Renamed in 3.3: `birth_place_not_valid_on_date`
+
+Coming from 3.0-3.2, the failure for a birthplace whose every era ended before the birth date is now `ValidationError::BirthPlaceNotAttributable` (value and translation key `birth_place_not_attributable`). `ValidationError::BirthPlaceNotValidOnDate` still works until 4.0 - it is the same enum instance, so `===` and `match` are unaffected - but is deprecated. `ValidationError::tryFrom('birth_place_not_valid_on_date')` no longer resolves; map any persisted old string yourself. If you published or overrode `lang/vendor/codicefiscale/{locale}/validation.php`, rename your `birth_place_not_valid_on_date` entry to `birth_place_not_attributable`; until you do, the old key keeps supplying the message (and wins if both are set). See `docs/adr/0016-rename-birth-place-not-valid-on-date-to-not-attributable.md`.
 
 ## Validation rule
 
