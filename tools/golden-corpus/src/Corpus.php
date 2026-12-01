@@ -7,10 +7,18 @@ final class Corpus
 {
     public const FORMAT_VERSION = 1;
 
-    /** @param list<Section> $sections */
+    /**
+     * @param  'structural'|'domain'  $name  which corpus file this is
+     * @param  list<Section>  $sections
+     * @param  array<string, string>  $errorIdentifiers  every error name a section emits => what raises it
+     * @param  array<string, mixed>  $headerExtras  further header fields, after the common ones
+     */
     public function __construct(
         private readonly Provenance $provenance,
+        private readonly string $name,
         private readonly array $sections,
+        private readonly array $errorIdentifiers,
+        private readonly array $headerExtras = [],
     ) {
     }
 
@@ -37,15 +45,15 @@ final class Corpus
     {
         return [
             'corpus_format_version' => self::FORMAT_VERSION,
+            'corpus' => $this->name,
             'package' => 'robertogallea/laravel-codicefiscale',
             'package_version' => $this->provenance->packageVersion(),
             'git_commit' => $this->provenance->commit(),
             'working_tree_dirty' => $this->provenance->dirty(),
             // Errors are emitted as the exception's short class name.
             // Every name used by a section must be listed here.
-            'error_identifiers' => [
-                'InvalidCodiceFiscaleException' => 'CodiceFiscale::from() on a string that is not structurally valid.',
-            ],
+            'error_identifiers' => $this->errorIdentifiers,
+            ...$this->headerExtras,
         ];
     }
 }
