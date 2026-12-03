@@ -8,7 +8,7 @@ use Robertogallea\CodiceFiscale\Support\BirthPlaceEraOrdering;
  * (query, on, limit) -> search(): era-records in the order the package
  * returns them (most recent era first). A case whose order the
  * package's own ordering key does not fully determine is refused at
- * export time, because the Rust side could not reproduce a tie.
+ * export time, because a port could not reproduce a tie.
  */
 final class NameSearchSection implements Section
 {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Exports the golden corpora the Rust port asserts against.
+ * Exports the golden corpora the ports (see the README) assert against.
  *
  *   php tools/golden-corpus/export.php <output-directory>
  *
