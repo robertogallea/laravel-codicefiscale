@@ -1,9 +1,19 @@
 # Golden corpus export
 
-Exports JSON cases mapping inputs to this package's actual outputs. The Rust
-port (`robertogallea/laravel-codicefiscale-rs`) asserts against the file
-byte-for-byte. Every output is produced by calling the public 3.x API; nothing
-in the script reimplements package logic.
+Exports JSON cases mapping inputs to this package's actual outputs. Each port
+of the package asserts against the files byte-for-byte. Every output is
+produced by calling the public 3.x API; nothing in the script reimplements
+package logic.
+
+## Ports
+
+| Port | Parity version | Parity commit | Status |
+|---|---|---|---|
+| `robertogallea/laravel-codicefiscale-rs` | 3.3.0 | `a66afc919befbb6b8e5a038d39ee76759959687c` | |
+| `robertogallea/laravel-codicefiscale-go` | 3.3.0 | `a66afc919befbb6b8e5a038d39ee76759959687c` | in progress |
+
+The parity commit is the one whose export the port holds; the `git_commit` in
+the corpus header records it.
 
 ## Regenerate
 
@@ -11,19 +21,19 @@ From a clean checkout of the commit you want to record:
 
 ```sh
 composer install
-php tools/golden-corpus/export.php /home/roberto/code/packages/rust/laravel-codicefiscale/tests/golden
+php tools/golden-corpus/export.php <port-repo>/<corpus-dir>
 ```
 
-The only argument is an output directory. It receives two files that the Rust
-tickets consume independently:
+The only argument is an output directory. It receives two files that a port's
+tests can consume independently:
 
 - `structural.json`: no birthplace data needed (format, checksum, omocodia).
 - `domain.json`: everything that needs the birthplace dataset (below).
 
 Same commit, same bytes. The header records `working_tree_dirty`; regenerate
 only when it comes out `false`. The fixture files named in `domain.json`'s
-header are copied byte-for-byte next to the corpora (`tests/golden/fixtures/`)
-so the Rust side rebuilds the same dataset without access to this repository.
+header are copied byte-for-byte next to the corpora (a `fixtures/` directory)
+so a port rebuilds the same dataset without access to this repository.
 
 ## Format (corpus_format_version 1)
 
@@ -77,12 +87,12 @@ recorded fixture files (HTTP faked, so no network), through the container's
 (`role`, repository-relative `path`, `sha256`) and the order the sources are
 merged under `import`. `fixtures` is the four fixture files, in `tests/Fixtures/`: ANPR
 comuni, ISTAT suppressed comuni, MAECI stati esteri, ISTAT historical countries
-(the ones copied to the Rust repo). The retired-code fixed list,
+(the ones each port copies). The retired-code fixed list,
 `src/Data/RetiredBirthPlaces.php`, is source code, not a fixture: it is listed
-apart under `fixed_lists`, is not copied, and the Rust side holds its own copy,
+apart under `fixed_lists`, is not copied, and each port holds its own copy,
 which the `dataset` section checks record by record. The suppressed-comuni
 fixture is a `{"resultset": [...]}` file; the exporter serves it to the
-importer page by page, but the Rust parser reads the file as it is.
+importer page by page, but a port's parser reads the file as it is.
 
 Header extras: `fixtures`, `fixed_lists`, `import`, `conventions`, `validation_error_names`
 and `validation_error_order`. Conventions: dates are `YYYY-MM-DD` strings; an

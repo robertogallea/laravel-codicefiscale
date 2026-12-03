@@ -85,7 +85,7 @@ final class FixtureDataset
     }
 
     /**
-     * The fixture files the Rust side copies and rebuilds the dataset from.
+     * The fixture files each port copies and rebuilds the dataset from.
      *
      * @return list<array{role: string, path: string, sha256: string}>
      */
