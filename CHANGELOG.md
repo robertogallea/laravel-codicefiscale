@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-codicefiscale` are documented here. This file starts at 3.0.0 - see the [GitHub releases](https://github.com/robertogallea/laravel-codicefiscale/releases) for the 1.x/2.x history.
 
+## 3.3.1
+
+### Fixed
+
+- `CodiceFiscale` now encodes to JSON as its string value. Previously `json_encode()` gave `{}`, so a model using `CodiceFiscaleCast` returned `"fiscal_code": {}` from `toJson()` and in JSON responses. A client that worked around the empty object now receives a string.
+
 ## 3.3.0
 
 ### Changed

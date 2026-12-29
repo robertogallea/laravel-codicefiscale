@@ -5,7 +5,7 @@ namespace Robertogallea\CodiceFiscale;
 use Robertogallea\CodiceFiscale\Exceptions\InvalidCodiceFiscaleException;
 use Robertogallea\CodiceFiscale\Omocodia\Omocodia;
 
-final class CodiceFiscale implements \Stringable
+final class CodiceFiscale implements \Stringable, \JsonSerializable
 {
     /**
      * Structural shape of a codice fiscale: 3 surname-code letters, 3
@@ -45,6 +45,11 @@ final class CodiceFiscale implements \Stringable
     }
 
     public function value(): string
+    {
+        return $this->value;
+    }
+
+    public function jsonSerialize(): string
     {
         return $this->value;
     }

@@ -94,3 +94,8 @@ test('isEquivalentTo() is false for an unrelated code', function () {
 
     expect($mario->isEquivalentTo($unrelated))->toBeFalse();
 });
+
+test('encodes to JSON as its string value', function () {
+    expect(json_encode(['fiscal_code' => CodiceFiscale::from('RSSMRA95E05F205Z')]))
+        ->toBe('{"fiscal_code":"RSSMRA95E05F205Z"}');
+});
