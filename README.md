@@ -443,6 +443,8 @@ $person->fiscal_code = 'not-a-real-code'; // throws InvalidCodiceFiscaleExceptio
 
 Setting a structurally-invalid value throws immediately (fail-fast at the ORM boundary) - bad data can't silently enter your database through the model layer. Reading a row whose stored value is invalid (legacy data, a seeder, a direct write outside the cast) returns `null` instead of throwing, so pre-existing bad data never makes the model unusable for inspection or cleanup.
 
+In JSON (`toJson()`, a JSON response) the attribute is the plain string, or `null`.
+
 ### Faker provider
 
 Auto-registered onto Laravel's `Faker\Generator` - no setup needed beyond installing the package:

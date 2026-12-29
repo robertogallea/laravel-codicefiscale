@@ -63,3 +63,19 @@ test('reading a model whose column already holds an invalid string returns null,
 
     expect($model->fiscal_code)->toBeNull();
 });
+
+test('a model serializes the attribute to JSON as a string', function () {
+    $model = CastTestModel::create(['fiscal_code' => 'RSSMRA95E05F205Z']);
+
+    expect(CastTestModel::find($model->id)->toJson())
+        ->toBe('{"id":1,"fiscal_code":"RSSMRA95E05F205Z"}');
+});
+
+test('assigning a string stores its normalized form', function () {
+    $model = CastTestModel::create(['fiscal_code' => ' rssmra95e05f205z ']);
+
+    // The raw column, not the attribute: reading through the cast
+    // normalizes too, which would hide a wrong stored value.
+    expect(DB::table('cast_test_models')->where('id', $model->id)->value('fiscal_code'))
+        ->toBe('RSSMRA95E05F205Z');
+});

@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-codicefiscale` are documented here. This file starts at 3.0.0 - see the [GitHub releases](https://github.com/robertogallea/laravel-codicefiscale/releases) for the 1.x/2.x history.
 
+## 3.3.1
+
+### Fixed
+
+- `CodiceFiscale` now encodes to JSON as its string value. Previously `json_encode()` gave `{}`, so a model using `CodiceFiscaleCast` returned `"fiscal_code": {}` from `toJson()` and in JSON responses. A client that worked around the empty object now receives a string.
+
+### Upgrade note (also applies to 3.3.0)
+
+- **Upgrading from 3.2 or earlier: drain your queues and clear cached values that hold a `ValidationError` before you deploy.** PHP serializes an enum by its case name, and the `BirthPlaceNotValidOnDate` constant is not a case. A queued job or cache entry written before 3.3.0 that contains `ValidationError::BirthPlaceNotValidOnDate` therefore cannot be unserialized: the job fails and the cache read throws. Other cases are not affected.
+
 ## 3.3.0
 
 ### Changed
